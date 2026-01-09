@@ -1,65 +1,84 @@
-import Image from "next/image";
+import { Header } from "@/components/layout/header"
+import { Footer } from "@/components/layout/footer"
+import { Hero } from "@/components/sections/hero"
+import { Services } from "@/components/sections/services"
+import { Showcase } from "@/components/sections/showcase"
+import { Stats } from "@/components/sections/stats"
+import { Testimonials } from "@/components/sections/testimonials"
+import { Pricing } from "@/components/sections/pricing"
+import { PricingComparison } from "@/components/sections/pricing-comparison"
+import { CTA } from "@/components/sections/cta"
+import { Gallery } from "@/components/sections/gallery"
+import { Contact } from "@/components/sections/contact"
+import { ScrollToTop } from "@/components/ui/scroll-to-top"
+import { NoSSR } from "@/components/ui/no-ssr"
+import { getContentBySection, getMembershipPlans, getGalleryImages } from "@/lib/content-loader"
 
-export default function Home() {
+// Force dynamic rendering
+export const dynamic = 'force-dynamic'
+
+export default async function Home() {
+  // Fetch dynamic content with fallbacks
+  const heroContent = await getContentBySection('hero')
+  const servicesContent = await getContentBySection('services')
+  const testimonialsContent = await getContentBySection('testimonials')
+  const membershipPlans = await getMembershipPlans()
+  const galleryImages = await getGalleryImages()
+
+  // Prepare pricing content with fallback
+  const pricingContent = {
+    title: "Choose Your Plan",
+    subtitle: "Flexible membership options to fit your lifestyle and budget",
+    plans: membershipPlans && membershipPlans.length > 0 ? membershipPlans : []
+  }
+
+  // Prepare gallery content with fallback
+  const galleryContent = {
+    title: "Our Facility",
+    subtitle: "Take a look at our state-of-the-art equipment and modern facilities",
+    categories: ["All", ...Array.from(new Set((galleryImages && galleryImages.length > 0 ? galleryImages : []).map(img => img.category).filter(Boolean)))],
+    images: galleryImages && galleryImages.length > 0 ? galleryImages : []
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-screen bg-gray-900">
+      <Header />
+      <main>
+        <section id="home">
+          <Hero content={heroContent} />
+        </section>
+        <section id="services">
+          <Services content={servicesContent} />
+        </section>
+        <section id="showcase">
+          <Showcase />
+        </section>
+        <section id="stats">
+          <Stats />
+        </section>
+        <section id="testimonials">
+          <Testimonials content={testimonialsContent} />
+        </section>
+        <section id="pricing">
+          <Pricing content={pricingContent} />
+        </section>
+        <section id="pricing-comparison">
+          <PricingComparison />
+        </section>
+        <section id="cta">
+          <CTA />
+        </section>
+        <section id="gallery">
+          <Gallery content={galleryContent} />
+        </section>
+        <section id="contact">
+          <Contact />
+        </section>
       </main>
+      <Footer />
+      <NoSSR>
+        <ScrollToTop />
+      </NoSSR>
     </div>
-  );
+  )
 }
